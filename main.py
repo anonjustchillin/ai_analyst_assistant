@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 import rich
 import typer
 from typing import Annotated
+import re
 from pydantic import BaseModel
 from google import genai
 import os
@@ -25,11 +26,19 @@ SAVED_FILENAME = "saved.txt"
 app = typer.Typer()
 
 
+def get_filename():
+    if os.path.isfile(SAVED_FILENAME):
+        with open(SAVED_FILENAME, "r") as file:
+            filename = file.read().strip()
+        return filename
+    else:
+        return ""
+
+
 def save_curr_filename(filename: str):
     with open(SAVED_FILENAME, "w") as file:
         file.write(filename)
         file.write("\n")
-        file.close()
 
 
 def check_user_response(text: str) -> bool:
@@ -64,10 +73,10 @@ def eda():
 @app.command()
 def upload_csv(filename: Annotated[str, typer.Argument()]):
     if os.path.isfile(filename):
-        if os.path.isfile(SAVED_FILENAME):
-            with open(SAVED_FILENAME, "w") as file:
-                FILENAME = file.read()
-                file.close()
+        if ".csv" not in filename:
+            print('File must be csv.')
+        else:
+            FILENAME = get_filename()
             if FILENAME == "":
                 save_curr_filename(filename)
                 print('Filename saved.')
@@ -78,9 +87,6 @@ def upload_csv(filename: Annotated[str, typer.Argument()]):
                     print('Filename saved.')
                 else:
                     print('Filename not saved. Current filename: ', FILENAME)
-        else:
-            save_curr_filename(filename)
-            print('Filename saved.')
     else:
         print('File not found.')
     print()
