@@ -9,19 +9,9 @@ from pydantic import BaseModel
 from google import genai
 import os
 from dotenv import load_dotenv, find_dotenv
-
-load_dotenv(find_dotenv())
-key = os.getenv("GOOGLEAPI")
+from functions import eda, anomalies, hypothesis, nlp_to_pandas
 
 SAVED_FILENAME = "saved.txt"
-
-#client = genai.Client(api_key=key)
-#
-#interaction = client.interactions.create(
-#    model="gemini-3.8-flash",
-#    input="How is the weather in London?",
-#)
-#print(interaction.output_text)
 
 app = typer.Typer()
 
@@ -66,8 +56,14 @@ def make_hypothesis():
 
 
 @app.command()
-def eda():
+def view_eda():
     print("EDA")
+    filename = get_filename()
+    if filename == "":
+        print('Filename not found.')
+    else:
+        response = eda.eda(filename)
+        print(response)
 
 
 @app.command()
