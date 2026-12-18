@@ -41,18 +41,39 @@ def check_user_response(text: str) -> bool:
 
 
 @app.command()
-def generate_code():
-    print("generate code")
+def generate_code(request: str):
+    print("Generating code")
+    if request == "":
+        print('Specify your request.')
+    else:
+        filename = get_filename()
+        if filename == "":
+            print('Filename not found.')
+        else:
+            response = nlp_to_pandas.think(filename, request)
+            print(response)
 
 
 @app.command()
-def find_anomalies():
-    print("find anomalies")
+def find_anomalies(metric: str, start_period: str, end_period: str):
+    print("Finding anomalies")
+    filename = get_filename()
+    if filename == "":
+        print('Filename not found.')
+    else:
+        response = anomalies.anomalies(filename, metric, start_period, end_period)
+        print(response)
 
 
 @app.command()
 def make_hypothesis():
-    print("hypothesis")
+    print("Making hypothesis")
+    filename = get_filename()
+    if filename == "":
+        print('Filename not found.')
+    else:
+        response = hypothesis.hypothesis(filename)
+        print(response)
 
 
 @app.command()

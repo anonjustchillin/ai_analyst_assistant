@@ -1,10 +1,4 @@
 import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-import rich
-import typer
-from typing import Annotated
-import re
 import json
 from pydantic import BaseModel
 from google import genai
