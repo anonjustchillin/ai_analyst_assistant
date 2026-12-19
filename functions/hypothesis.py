@@ -2,14 +2,7 @@ import pandas as pd
 from typing import Annotated
 from pydantic import BaseModel, Field
 from functions import data_stats, access_llm
-
-
-PROMPT = """
-Твоя роль: Senior дата-аналітик.
-Вивід: 5 гіпотез.
-Приклади гіпотез: "Користувачі з каналу X мають retention у 2 рази нижчий — варто розібратися чому»", "Є аномальний пік активності у вівторок — можливо, технічна проблема".
-Опирайся виключно на цифри з наданого JSON. Не вигадуй чисел, яких немає у статистиці. Не вигадуй інформації, якої не видно у датасеті. 
-"""
+from prompts import prompt_list
 
 
 class Hypothesis_report(BaseModel):
@@ -21,6 +14,7 @@ def hypothesis(filename: str):
     if df.empty:
         return "Dataset is empty. Nothing to analyze."
     stats = data_stats.collect_stats(df, type_process='h')
-    output = access_llm.llm_analyze(stats, PROMPT, Hypothesis_report)
+    prompt = prompt_list.get_prompt('h')
+    output = access_llm.llm_analyze(stats, prompt, Hypothesis_report)
     return output
 

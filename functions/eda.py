@@ -1,14 +1,7 @@
 import pandas as pd
 from pydantic import BaseModel
 from functions import data_stats, access_llm
-
-
-PROMPT = """
-Твоя роль: Senior дата-аналітик.
-Вивід: структурований звіт.
-Склад звіту: типи колонок, пропуски, аномалії, розподіли ключових змінних, перші висновки про якість даних.
-Опирайся виключно на цифри з наданого JSON. Не вигадуй чисел, яких немає у статистиці. 
-"""
+from prompts import prompt_list
 
 
 class EDA_report(BaseModel):
@@ -25,8 +18,7 @@ def eda(filename: str):
     if df.empty:
         return "Dataset is empty. Nothing to analyze."
     stats = data_stats.collect_stats(df)
-    #for key, value in stats.items():
-    #    print(f'{key}: {value}')
-    output = access_llm.llm_analyze(stats, PROMPT, EDA_report)
+    prompt = prompt_list.get_prompt('eda')
+    output = access_llm.llm_analyze(stats, prompt, EDA_report)
     return output
 
