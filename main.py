@@ -1,10 +1,11 @@
-import rich
+from rich import print
 import typer
 from typing import Annotated
 import os
 from functions import eda, anomalies, hypothesis, nlp_to_pandas
 
 SAVED_FILENAME = "saved.txt"
+LINES = '---------------------------------'
 
 app = typer.Typer()
 
@@ -33,24 +34,35 @@ def check_user_response(text: str) -> bool:
         return False
 
 
+def output_response(response, error=False):
+    if not isinstance(response, str):
+        for key, value in response:
+            print(f"[blue]{key.capitalize()}[/blue]")
+            print(value)
+            print()
+    elif error:
+        print(f"[red bold]{response}[/red bold]")
+    else:
+        print(f"[bold]{response}[/bold]")
+    print(LINES)
+
+
 @app.command()
 def generate_code(request: str):
     print("Generating code")
     if request == "":
-        print('Specify your request.')
+        output_response('Specify your request.')
     else:
         filename = get_filename()
         if filename == "":
-            print('Filename not found.')
+            output_response(f'File {filename} not found.', True)
         else:
             response = nlp_to_pandas.think(filename, request)
-            print(response)
+            output_response(response)
             if not isinstance(response, str):
                 choice = check_user_response("Execute generated code?")
                 if choice:
-                    response = nlp_to_pandas.execute_code(response, filename)
-                    print(response)
-                    print()
+                    nlp_to_pandas.execute_code(response, filename)
 
 
 @app.command()
@@ -58,10 +70,10 @@ def find_anomalies(metric: str, start_period: str, end_period: str):
     print("Finding anomalies")
     filename = get_filename()
     if filename == "":
-        print('Filename not found.')
+        output_response(f'File {filename} not found.', True)
     else:
         response = anomalies.anomalies(filename, metric, start_period, end_period)
-        print(response)
+        output_response(response)
 
 
 @app.command()
@@ -69,10 +81,10 @@ def make_hypothesis():
     print("Making hypothesis")
     filename = get_filename()
     if filename == "":
-        print('Filename not found.')
+        output_response(f'File {filename} not found.', True)
     else:
         response = hypothesis.hypothesis(filename)
-        print(response)
+        output_response(response)
 
 
 @app.command()
@@ -80,31 +92,31 @@ def view_eda():
     print("EDA")
     filename = get_filename()
     if filename == "":
-        print('Filename not found.')
+        output_response(f'File {filename} not found.', True)
     else:
         response = eda.eda(filename)
-        print(response)
+        output_response(response)
 
 
 @app.command()
 def upload_csv(filename: Annotated[str, typer.Argument()]):
     if os.path.isfile(filename):
         if not filename.lower().endswith(".csv"):
-            print('File must be csv.')
+            output_response('File must be csv.', True)
         else:
             FILENAME = get_filename()
             if FILENAME == "":
                 save_curr_filename(filename)
-                print('Filename saved.')
+                output_response('Filename saved.')
             elif FILENAME != filename:
                 choice = check_user_response(f'Remove previously saved file ({FILENAME})?')
                 if choice:
                     save_curr_filename(filename)
-                    print('Filename saved.')
+                    output_response('Filename saved.')
                 else:
-                    print('Filename not saved. Current filename: ', FILENAME)
+                    output_response('Filename not saved. Current filename: '+FILENAME)
     else:
-        print('File not found.')
+        output_response(f'File {filename} not found.', True)
     print()
 
 
