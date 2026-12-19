@@ -21,12 +21,12 @@ def execute_code(output, filename: str):
         print(f"Code execution error: {e}")
 
 
-def think(filename: str, request: str):
+def think(filename: str, request: str, prompt_level=1):
     df = pd.read_csv(filename)
     if df.empty:
         return "Dataset is empty. Nothing to analyze."
     stats = data_stats.collect_stats(df, type_process='nlp')
-    prompt = prompt_list.get_prompt('nlp')
+    prompt = prompt_list.get_prompt('nlp', prompt_level)
     output = access_llm.llm_analyze(stats, prompt+" Запит: "+request, To_Pandas_report)
     return output
 

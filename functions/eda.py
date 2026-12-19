@@ -13,12 +13,12 @@ class EDA_report(BaseModel):
     recommendations: str
 
 
-def eda(filename: str):
+def eda(filename: str, prompt_level=1):
     df = pd.read_csv(filename)
     if df.empty:
         return "Dataset is empty. Nothing to analyze."
     stats = data_stats.collect_stats(df)
-    prompt = prompt_list.get_prompt('eda')
+    prompt = prompt_list.get_prompt('eda', prompt_level)
     output = access_llm.llm_analyze(stats, prompt, EDA_report)
     return output
 
