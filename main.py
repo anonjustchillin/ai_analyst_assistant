@@ -57,16 +57,18 @@ def output_response(response, error=False):
 
 
 @app.command()
-def generate_code(request: str):
+def generate_code(request: str, prompt_level=2):
     print("Generating code")
     if request == "":
         output_response('Specify your request.')
+    elif prompt_level > 2 or not isinstance(prompt_level, int):
+        output_response(f"Prompt level {prompt_level} doesn't exist. Use from 0 to 2")
     else:
         filename = get_filename()
         if filename == "":
             output_response(f'File {filename} not found.', True)
         else:
-            response = nlp_to_pandas.think(filename, request)
+            response = nlp_to_pandas.think(filename, request, prompt_level)
             output_response(response)
             if not isinstance(response, str):
                 choice = check_user_response("Execute generated code?")
@@ -75,35 +77,41 @@ def generate_code(request: str):
 
 
 @app.command()
-def find_anomalies(metric: str, start_period: str, end_period: str):
+def find_anomalies(metric: str, start_period: str, end_period: str, prompt_level=2):
     print("Finding anomalies")
     filename = get_filename()
     if filename == "":
         output_response(f'File {filename} not found.', True)
+    elif prompt_level > 2 or not isinstance(prompt_level, int):
+        output_response(f"Prompt level {prompt_level} doesn't exist. Use from 0 to 2")
     else:
-        response = anomalies.anomalies(filename, metric, start_period, end_period)
+        response = anomalies.anomalies(filename, metric, start_period, end_period, prompt_level)
         output_response(response)
 
 
 @app.command()
-def make_hypothesis():
+def make_hypothesis(prompt_level=2):
     print("Making hypothesis")
     filename = get_filename()
     if filename == "":
         output_response(f'File {filename} not found.', True)
+    elif prompt_level > 2 or not isinstance(prompt_level, int):
+        output_response(f"Prompt level {prompt_level} doesn't exist. Use from 0 to 2")
     else:
-        response = hypothesis.hypothesis(filename)
+        response = hypothesis.hypothesis(filename, prompt_level)
         output_response(response)
 
 
 @app.command()
-def view_eda():
+def view_eda(prompt_level=2):
     print("EDA")
     filename = get_filename()
     if filename == "":
         output_response(f'File {filename} not found.', True)
+    elif prompt_level > 2 or not isinstance(prompt_level, int):
+        output_response(f"Prompt level {prompt_level} doesn't exist. Use from 0 to 2")
     else:
-        response = eda.eda(filename)
+        response = eda.eda(filename, prompt_level)
         output_response(response)
 
 
