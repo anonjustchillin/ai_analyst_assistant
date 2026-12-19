@@ -6,8 +6,8 @@ from numpy import random
 FILENAME = '../data/payments.csv'
 NEW_FILENAME = '../data/payments_anomalies.csv'
 
-high_anomaly_warning = "У датасеті є аномалії!!!"
-impossibility_warning = "Виконання запиту є неможливим!!!"
+high_anomaly_warning = prompt_list.WARNING_ANOMALY_MSSG
+impossibility_warning = prompt_list.WARNING_IMPOSSIBLE_MSSG
 
 def test_eda():
     res = False

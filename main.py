@@ -3,12 +3,15 @@ import typer
 from typing import Annotated
 import os
 from functions import eda, anomalies, hypothesis, nlp_to_pandas
+from prompts import prompt_list
 
 SAVED_FILENAME = "saved.txt"
 LINES = '---------------------------------'
 
 app = typer.Typer()
 
+high_anomaly_warning = prompt_list.WARNING_ANOMALY_MSSG
+impossibility_warning = prompt_list.WARNING_IMPOSSIBLE_MSSG
 
 def get_filename():
     if os.path.isfile(SAVED_FILENAME):
@@ -39,12 +42,16 @@ def output_response(response, error=False):
         for key, value in response:
             print(f"[blue]{key.capitalize()}[/blue]")
             if isinstance(value, list):
-                for i in value:
-                    print(f"[green]{i}[/green].{value}")
+                for i in range(len(value)):
+                    print(f"[green]{i+1}[/green].{value[i]}")
                 print()
+            else:
+                print(f"{value}")
     elif error:
         print(f"[red bold]{response}[/red bold]")
     else:
+        if high_anomaly_warning in response or impossibility_warning in response:
+            print(f"[red bold]Увага!!![/red bold]")
         print(f"[bold]{response}[/bold]")
     print(LINES)
 
