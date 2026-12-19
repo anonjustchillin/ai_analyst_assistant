@@ -124,6 +124,28 @@ def detect_date_column(df: pd.DataFrame) -> str | None:
 
 
 def collect_stats_anomalies(df: pd.DataFrame, metric: str, start_period: str, end_period: str) -> dict | str:
+    def parse_date(date_str: str) -> pd.Timestamp:
+        date_str = str(date_str).strip()
+
+        known_formats = [
+            "%d-%m-%Y",
+            "%d.%m.%Y",
+            "%d/%m/%Y",
+            "%Y-%m-%d",
+            "%Y.%m.%d",
+            "%Y/%m/%d",
+        ]
+        for fmt in known_formats:
+            try:
+                return pd.to_datetime(date_str, format=fmt)
+            except ValueError:
+                continue
+        parsed = pd.to_datetime(date_str, dayfirst=True, errors="coerce")
+        if pd.isna(parsed):
+            raise ValueError(f"Couldn`t parse '{date_str}'. Try using these formats: DD-MM-YYYY or YYYY-MM-DD.")
+        return parsed
+
+
     def pct_change(curr: float, base: float) -> float | None:
         if base == 0 or pd.isna(base):
             return None
@@ -135,16 +157,28 @@ def collect_stats_anomalies(df: pd.DataFrame, metric: str, start_period: str, en
     if date_col is None:
         return "Dataset has no dates."
 
-    df[date_col] = pd.to_datetime(df[date_col], errors='coerce')
+    df[date_col] = pd.to_datetime(df[date_col], dayfirst=False, errors='coerce')
     df = df.dropna(subset=[date_col])
 
-    start_period, end_period= pd.to_datetime(start_period), pd.to_datetime(end_period)
+    try:
+        start_period = parse_date(start_period)
+        end_period = parse_date(end_period)
+    except ValueError as e:
+        return str(e)
+
+    if start_period > end_period:
+        start_period, end_period = end_period, start_period
 
     mask_period = (df[date_col] >= start_period) & (df[date_col] <= end_period)
     df_period = df[mask_period]
     if df_period.empty:
         return "The specified period doesn`t exist."
-    df_outside_period = df[~mask_period]
+
+    period_days = (end_period - start_period).days + 1
+    start_base = start_period - pd.Timedelta(days=period_days)
+    end_base = start_period - pd.Timedelta(days=1)
+    mask_period = (df[date_col] >= start_base) & (df[date_col] <= end_base)
+    df_outside_period = df[mask_period]
     if df_outside_period.empty:
         return "The specified period has nothing to compare with."
 
@@ -155,7 +189,7 @@ def collect_stats_anomalies(df: pd.DataFrame, metric: str, start_period: str, en
         "metric": metric,
         "date_column": date_col,
         "target_period": {"start": start_period, "end": end_period, "rows": len(df_period)},
-        "baseline_period": {"rows": len(df_outside_period)},
+        "baseline_period": {"start": df[date_col].min(), "end": start_period, "rows": len(df_outside_period)},
         "overall_comparison": {
             "period_mean": round(p_mean, 4),
             "baseline_mean": round(o_mean, 4),
