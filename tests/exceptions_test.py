@@ -4,7 +4,7 @@ from prompts import prompt_list
 import pandas as pd
 from numpy import random
 FILENAME = '../data/payments.csv'
-NEW_FILENAME = '../data/payments_anomalies.csv'
+NEW_FILENAME = '../data/test_dataset.csv'
 
 high_anomaly_warning = prompt_list.WARNING_ANOMALY_MSSG
 impossibility_warning = prompt_list.WARNING_IMPOSSIBLE_MSSG
