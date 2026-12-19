@@ -16,9 +16,7 @@ WARNING_IMPOSSIBLE = f"Якщо для виконання запиту відс�
 
 
 def get_prompt(task='eda', level=1):
-    prompt = """"""
-    prompt += ROLE
-    prompt += """\n"""
+    prompt = ROLE+"\n" if level !=0 else """"""
     if task == 'h':
         prompt += PROMPT_HYPOTHESIS[level]
         prompt += """\n"""
