@@ -1,21 +1,8 @@
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
-import rich
-import typer
-from typing import Annotated
-import re
-import json
-from pydantic import BaseModel, Field, TypeAdapter
-from google import genai
-from google.genai import types
-from functions import data_stats
-import os
-from dotenv import load_dotenv, find_dotenv
-load_dotenv(find_dotenv())
-KEY = os.getenv("GOOGLEAPI")
-MODEL = "gemini-3.8-flash"
-client = genai.Client(api_key=KEY)
+from pydantic import BaseModel
+from functions import data_stats, access_llm
 
 
 PROMPT = """
@@ -33,26 +20,16 @@ class To_Pandas_report(BaseModel):
     code: str
 
 
-def llm_analyze(stats: dict, filename: str, request: str):
-    print('Analyzing content...')
-
-    json_dump = json.dumps(
-        stats,
-        ensure_ascii=False,
-        default=lambda x: x.item() if hasattr(x, "item") else str(x)
-    )
-
-    llm_output = client.models.generate_content(
-        model=MODEL,
-        contents=f"{PROMPT}\n\nСтатистика датасету (JSON):\n{json_dump}\n\nШлях до датасету: '{filename}'\n\nЗапит: '{request}'",
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=To_Pandas_report
-        )
-    )
-
-    output = To_Pandas_report.model_validate_json(llm_output.text)
-    return output
+def execute_code(output, filename: str):
+    df = pd.read_csv(filename)
+    try:
+        local_vars = {}
+        exec(output.code, {"pd": pd, "np": np, "plt": plt, "df": df}, local_vars)
+        result = local_vars.get("result")
+        return result
+    except Exception as e:
+        print(f"Code execution error: {e}")
+        return
 
 
 def think(filename: str, request: str):
@@ -60,8 +37,6 @@ def think(filename: str, request: str):
     if df.empty:
         return "Dataset is empty. Nothing to analyze."
     stats = data_stats.collect_stats(df)
-    #for key, value in stats.items():
-    #    print(f'{key}: {value}')
-    output = llm_analyze(stats, filename, request)
+    output = access_llm.llm_analyze(stats, PROMPT+" Запит: "+request, To_Pandas_report)
     return output
 

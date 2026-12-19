@@ -1,14 +1,7 @@
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
 import rich
 import typer
 from typing import Annotated
-import re
-from pydantic import BaseModel
-from google import genai
 import os
-from dotenv import load_dotenv, find_dotenv
 from functions import eda, anomalies, hypothesis, nlp_to_pandas
 
 SAVED_FILENAME = "saved.txt"
@@ -52,6 +45,12 @@ def generate_code(request: str):
         else:
             response = nlp_to_pandas.think(filename, request)
             print(response)
+            if not isinstance(response, str):
+                choice = check_user_response("Execute generated code?")
+                if choice:
+                    response = nlp_to_pandas.execute_code(response, filename)
+                    print(response)
+                    print()
 
 
 @app.command()
@@ -90,7 +89,7 @@ def view_eda():
 @app.command()
 def upload_csv(filename: Annotated[str, typer.Argument()]):
     if os.path.isfile(filename):
-        if ".csv" not in filename:
+        if not filename.lower().endswith(".csv"):
             print('File must be csv.')
         else:
             FILENAME = get_filename()

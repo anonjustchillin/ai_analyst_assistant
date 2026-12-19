@@ -43,6 +43,60 @@ def collect_base_stats(df: pd.DataFrame) -> dict:
             collected_stats['columns'][col]["unique_values"] = col_vals.nunique()
             collected_stats['columns'][col]["top5_by_freq"] = col_vals.value_counts().head(5).to_dict()
 
+    return collected_stats
+
+
+def collect_stats_for_hypothesis(df: pd.DataFrame) -> dict:
+    print('Collecting statistics...')
+
+    collected_stats = {
+        "row_number": df.shape[0],
+        "column_number": len(df.columns),
+        "column_names": df.columns.tolist(),
+        "column_types": df.dtypes.astype(str).to_dict(),
+        "na_values_number_overall": df.isna().sum().sum(),
+        "duplicated_number": df.duplicated().sum(),
+    }
+
+    collected_stats['columns'] = {}
+    for col in df.columns:
+        collected_stats["columns"][col] = {}
+
+    col_num = df.select_dtypes(include="number")
+    col_str = df.select_dtypes(include=["object", "category", "string"])
+
+    for col in df.columns:
+        col_vals = df.loc[:, col]
+        collected_stats['columns'][col]["na_values_number"] = col_vals.isna().sum()
+        collected_stats['columns'][col]["na_percentage"] = (col_vals.isna().mean() * 100).round(2)
+        if col in col_num:
+            collected_stats['columns'][col]["min"] = col_vals.min()
+            collected_stats['columns'][col]["max"] = col_vals.max()
+            collected_stats['columns'][col]["mean"] = col_vals.mean()
+            collected_stats['columns'][col]["median"] = col_vals.median()
+            collected_stats['columns'][col]["std"] = col_vals.std()
+            q1_col = col_vals.quantile(0.25)
+            q3_col = col_vals.quantile(0.75)
+            iqr_col = q3_col - q1_col
+            resid_threshold = [q1_col - 1.5 * iqr_col, q3_col + 1.5 * iqr_col]
+            resid_count = ((col_vals < resid_threshold[0]) | (col_vals > resid_threshold[-1])).sum()
+            collected_stats['columns'][col]["Q1"] = q1_col
+            collected_stats['columns'][col]["Q3"] = q3_col
+            collected_stats['columns'][col]["IQR"] = iqr_col
+            collected_stats['columns'][col]["residuals"] = resid_count
+
+            for group_col in col_str:
+                if not (2 <= df[group_col].nunique(dropna=True) <= 50):
+                    continue
+                top_values = df[group_col].value_counts().head(10).index
+                collected_stats['columns'][col][f'mean_by_best_{group_col}'] = (
+                    df[df[group_col].isin(top_values)].groupby(group_col)[col].mean().round(2).to_dict()
+                )
+
+        elif col in col_str:
+            collected_stats['columns'][col]["unique_values"] = col_vals.nunique()
+            collected_stats['columns'][col]["top5_by_freq"] = col_vals.value_counts().head(5).to_dict()
+
     collected_stats["correlation_num_cols"] = df.select_dtypes(include="number").corr().round(2).to_dict()
 
     return collected_stats
@@ -131,13 +185,15 @@ def collect_stats_anomalies(df: pd.DataFrame, metric: str, start_period: str, en
     return collected_stats
 
 
-def collect_stats(df: pd.DataFrame, anomaly_data=[]) -> dict:
+def collect_stats(df: pd.DataFrame, hypothesis=0, anomaly_data=[]) -> dict:
     if len(anomaly_data) > 0:
         response = collect_stats_anomalies(df, anomaly_data[0], anomaly_data[1], anomaly_data[2])
         if type(response) is not dict:
             return response
         else:
             collected_stats = response
+    elif hypothesis > 0:
+        collected_stats = collect_stats_for_hypothesis(df)
     else:
         collected_stats = collect_base_stats(df)
 
