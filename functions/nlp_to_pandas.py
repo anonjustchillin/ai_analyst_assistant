@@ -21,7 +21,7 @@ def execute_code(output, filename: str):
         print(f"Code execution error: {e}")
 
 
-def think(filename: str, request: str, prompt_level=1):
+def think(filename: str, request: str, prompt_level=2):
     df = pd.read_csv(filename)
     if df.empty:
         return "Dataset is empty. Nothing to analyze."

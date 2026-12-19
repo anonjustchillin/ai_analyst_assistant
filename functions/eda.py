@@ -13,7 +13,7 @@ class EDA_report(BaseModel):
     recommendations: str
 
 
-def eda(filename: str, prompt_level=1):
+def eda(filename: str, prompt_level=2):
     df = pd.read_csv(filename)
     if df.empty:
         return "Dataset is empty. Nothing to analyze."

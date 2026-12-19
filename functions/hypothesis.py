@@ -9,7 +9,7 @@ class Hypothesis_report(BaseModel):
     hypotheses: Annotated[list[str], Field(min_length=5, max_length=5)]
 
 
-def hypothesis(filename: str, prompt_level=1):
+def hypothesis(filename: str, prompt_level=2):
     df = pd.read_csv(filename)
     if df.empty:
         return "Dataset is empty. Nothing to analyze."
