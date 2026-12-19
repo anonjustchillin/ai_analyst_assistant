@@ -38,8 +38,10 @@ def output_response(response, error=False):
     if not isinstance(response, str):
         for key, value in response:
             print(f"[blue]{key.capitalize()}[/blue]")
-            print(value)
-            print()
+            if isinstance(value, list):
+                for i in value:
+                    print(f"[green]{i}[/green].{value}")
+                print()
     elif error:
         print(f"[red bold]{response}[/red bold]")
     else:

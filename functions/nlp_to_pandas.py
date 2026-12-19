@@ -13,6 +13,7 @@ PROMPT = """
 Не імпортуй pandas, matplotlib, numpy. Ці бібліотеки вже імпортовані як:
 pandas = pd, matplotlib.pyplot = plt, numpy = np.
 Не застосовуй print().
+Якщо твоє завдання - зробити візуалізацію, то додай титулку, мітки по вісям x, y, та в кінці plt.show().
 """
 
 
