@@ -26,17 +26,16 @@ def execute_code(output, filename: str):
         local_vars = {}
         exec(output.code, {"pd": pd, "np": np, "plt": plt, "df": df}, local_vars)
         result = local_vars.get("result")
-        return result
+        print(result)
     except Exception as e:
         print(f"Code execution error: {e}")
-        return
 
 
 def think(filename: str, request: str):
     df = pd.read_csv(filename)
     if df.empty:
         return "Dataset is empty. Nothing to analyze."
-    stats = data_stats.collect_stats(df)
+    stats = data_stats.collect_stats(df, type_process='nlp')
     output = access_llm.llm_analyze(stats, PROMPT+" Запит: "+request, To_Pandas_report)
     return output
 

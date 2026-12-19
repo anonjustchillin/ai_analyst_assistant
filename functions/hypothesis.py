@@ -20,7 +20,7 @@ def hypothesis(filename: str):
     df = pd.read_csv(filename)
     if df.empty:
         return "Dataset is empty. Nothing to analyze."
-    stats = data_stats.collect_stats(df, hypothesis=1)
+    stats = data_stats.collect_stats(df, type_process='h')
     output = access_llm.llm_analyze(stats, PROMPT, Hypothesis_report)
     return output
 

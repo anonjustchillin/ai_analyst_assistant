@@ -10,8 +10,8 @@ import time
 load_dotenv(find_dotenv())
 
 KEY = os.getenv("GOOGLEAPI")
-MODELS = ["gemini-3.8-flash", "gemini-4-hydrogen", "gemini-3.6-flash", "gemini-3.5-flash-lite"]
-client = genai.Client(api_key=KEY)
+MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen", "gemini-3.6-flash"]
+client = genai.Client(api_key=KEY, http_options=types.HttpOptions(timeout=30000))
 
 
 def llm_analyze(stats: dict, prompt: str, Report: type[BaseModel]):
@@ -36,7 +36,8 @@ def llm_analyze(stats: dict, prompt: str, Report: type[BaseModel]):
             )
             output = Report.model_validate_json(llm_output.text)
             break
-        except ServerError:
+        except ServerError as e:
+            print(f"Server Error on {MODELS[i]}: {e}")
             time.sleep(3)
             i += 1
             if i == len(MODELS):

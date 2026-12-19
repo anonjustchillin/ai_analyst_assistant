@@ -1,17 +1,30 @@
 import pandas as pd
 
 
+def collect_base_short_stats(df: pd.DataFrame) -> dict:
+    print('Collecting statistics...')
+
+    collected_stats = {
+        "row_number": df.shape[0],
+        "column_number": len(df.columns),
+        "column_names": df.columns.tolist(),
+        "column_types": df.dtypes.astype(str).to_dict()
+    }
+
+    return collected_stats
+
+
 def collect_base_stats(df: pd.DataFrame) -> dict:
     print('Collecting statistics...')
 
-    collected_stats = dict()
-
-    collected_stats["row_number"] = df.shape[0]
-    collected_stats["column_number"] = len(df.columns)
-    collected_stats["column_names"] = df.columns.tolist()
-    collected_stats["column_types"] = df.dtypes.astype(str).to_dict()
-    collected_stats["na_values_number_overall"] = df.isna().sum().sum()
-    collected_stats["duplicated_number"] = df.duplicated().sum()
+    collected_stats = {
+        "row_number": df.shape[0],
+        "column_number": len(df.columns),
+        "column_names": df.columns.tolist(),
+        "column_types": df.dtypes.astype(str).to_dict(),
+        "na_values_number_overall": df.isna().sum().sum(),
+        "duplicated_number": df.duplicated().sum(),
+    }
 
     collected_stats['columns'] = {}
     for col in df.columns:
@@ -185,15 +198,17 @@ def collect_stats_anomalies(df: pd.DataFrame, metric: str, start_period: str, en
     return collected_stats
 
 
-def collect_stats(df: pd.DataFrame, hypothesis=0, anomaly_data=[]) -> dict:
+def collect_stats(df: pd.DataFrame, type_process='', anomaly_data=[]) -> dict:
     if len(anomaly_data) > 0:
         response = collect_stats_anomalies(df, anomaly_data[0], anomaly_data[1], anomaly_data[2])
         if type(response) is not dict:
             return response
         else:
             collected_stats = response
-    elif hypothesis > 0:
+    elif type_process == 'h':
         collected_stats = collect_stats_for_hypothesis(df)
+    elif type_process == 'nlp':
+        collected_stats = collect_base_short_stats(df)
     else:
         collected_stats = collect_base_stats(df)
 
